@@ -1,0 +1,15 @@
+HellzGate LLC — publisher and license notice
+Updated December 5, 2026
+
+HellzGate is operated and published by HellzGate LLC, a Massachusetts limited liability company formed December 4, 2026.
+Contact: https://hellzgate.com/contact.html
+
+The existing license supplied with this project or release continues to apply. This notice does not replace license text, remove original authors' copyright notices, restrict rights already granted, or relicense third-party material. Preserve the applicable license, copyright and attribution notices when reusing covered material.
+
+HellzGate ESP-NOW standalone firmware: MIT.
+HellzGate C5 enclosure CAD and print projects: CERN-OHL-P-2.0.
+HellzGate Sense combined covered edition: GPL-3.0-only, with retained MIT baseline and upstream notices.
+Private FullGate C5 firmware: no public source license is granted by this notice.
+Website artwork, branding and other material are not granted a new reuse license by this notice. Existing explicit licenses continue to govern their respective files.
+
+The LLC notice does not imply endorsement by upstream projects or transfer third-party ownership. Historical author and copyright notices remain in place.
