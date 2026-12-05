@@ -1,5 +1,7 @@
 # HellzGate ESP-NOW Cluster Firmware - Open-Source Beta
 
+HellzGate is operated and published by **HellzGate LLC**, a Massachusetts limited liability company. Project and product names remain HellzGate and HellzGate C5. Business and licensing inquiries: https://hellzgate.com/contact.html.
+
 > Some people spoon, we fork. Have fun and be safe! - Hellz
 
 **BETA - experimental source for testing and forks, not a final or production release.**
