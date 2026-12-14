@@ -1,6 +1,6 @@
 # HellzGate ESP-NOW Cluster Firmware - Open-Source Beta
 
-HellzGate is operated and published by **HellzGate LLC**, a Massachusetts limited liability company. Project and product names remain HellzGate and HellzGate C5. Business and licensing inquiries: https://hellzgate.com/contact.html.
+HellzGate is operated and published by **HellzGate LLC**. Project and product names remain HellzGate and HellzGate C5. Business and licensing inquiries: https://hellzgate.com/contact.html.
 
 > Some people spoon, we fork. Have fun and be safe! - Hellz
 
@@ -17,7 +17,7 @@ This source is also intended for forks using XIAO ESP32-C5 boards and custom
 hardware. The FullGate configurations are board-specific examples, not universal
 pin assignments. See the adaptation guidance below before using them elsewhere.
 
-**HellzGate Project by Hellz (Sean Clossey).**
+**HellzGate Project by Hellz.**
 
 ---
 
@@ -101,15 +101,15 @@ ESP-IDF and its dependencies retain their separate licenses.
 
 ## License and credit
 
-Released under the [MIT License](LICENSE), copyright (c) 2026 Sean Clossey.
+Released under the [MIT License](LICENSE). See the license for copyright and attribution details.
 You may use, modify, fork, share and sell the software under those terms.
 Keep the copyright notice and license in copies or substantial portions.
 
 If you build on HellzGate ESP-NOW Cluster Firmware, please credit the **HellzGate Project by
-Hellz (Sean Clossey)** and link back to this repository. Attribution helps
+Hellz** and link back to this repository. Attribution helps
 others find the original project and keeps the community growing. Suggested credit:
 
-> Based on the HellzGate Project by Hellz (Sean Clossey).
+> Based on the HellzGate Project by Hellz.
 > https://github.com/Hellz0wnzJ00/hellzgate-espnow-cluster
 
 The README credit and link are appreciated, not additional license conditions.
@@ -126,7 +126,7 @@ interference or other misuse. This is responsible-use guidance, not an
 additional restriction on the rights granted by the MIT License.
 
 The software is experimental and provided "AS IS", without warranty. Use it
-at your own risk. To the extent permitted by applicable law, Hellz (Sean Clossey),
+at your own risk. To the extent permitted by applicable law, Hellz,
 as the owner of the HellzGate Project, disclaims liability for claims, damages
 or other liability arising from the software or its use, as set out in
 [LICENSE](LICENSE).

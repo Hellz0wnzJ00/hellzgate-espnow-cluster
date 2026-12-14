@@ -55,7 +55,7 @@ headers, test fixtures/stubs, scripts, configuration, comments and documentation
 Follow-up scans checked names, paths, URLs, credentials, encoded content and
 control characters. No private credentials, contributor correspondence,
 personal computer paths, field captures or outside-contributor identities were
-found in this candidate. Sean Clossey's owner/MIT attribution is intentional.
+found in this candidate. The original MIT copyright notice is preserved in LICENSE.
 Example coordinates, dates and addresses in tests are fixed synthetic fixtures.
 
 No automatic external upload or analytics endpoint was found. Runtime data is

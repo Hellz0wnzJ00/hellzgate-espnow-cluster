@@ -1,7 +1,7 @@
 HellzGate LLC — publisher and license notice
-Updated December 5, 2026
+Updated December 14, 2026
 
-HellzGate is operated and published by HellzGate LLC, a Massachusetts limited liability company formed December 4, 2026.
+HellzGate is operated and published by HellzGate LLC.
 Contact: https://hellzgate.com/contact.html
 
 The existing license supplied with this project or release continues to apply. This notice does not replace license text, remove original authors' copyright notices, restrict rights already granted, or relicense third-party material. Preserve the applicable license, copyright and attribution notices when reusing covered material.

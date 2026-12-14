@@ -2,7 +2,6 @@
  * hg_record.h  --  HellzGate C5 observation wire record
  *
  *   Project : HellzGate C5
- *   Owner   : Sean Clossey   (work product / IP: Sean Clossey)
  *   Status  : LOCKED         (record format is frozen; do not change silently)
  *   Version : HG_PROTOCOL_VERSION below
  *   Date    : 2026-07-08
