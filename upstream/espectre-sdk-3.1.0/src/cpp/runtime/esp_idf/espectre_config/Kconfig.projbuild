@@ -1,0 +1,260 @@
+menu "ESPectre Sensing"
+
+choice ESPECTRE_WIFI_BAND_POLICY
+    prompt "Wi-Fi band policy"
+    default ESPECTRE_WIFI_BAND_AUTO
+    help
+        Choose which radio band may be used. Automatic selection, the default,
+        uses every band the radio has, which is 2.4 GHz on single-band targets.
+        5 GHz only requires dual-band silicon.
+
+    config ESPECTRE_WIFI_BAND_2G
+        bool "2.4 GHz only"
+
+    config ESPECTRE_WIFI_BAND_5G
+        bool "5 GHz only"
+        depends on SOC_WIFI_SUPPORT_5G
+
+    config ESPECTRE_WIFI_BAND_AUTO
+        bool "Automatic band selection"
+endchoice
+
+choice ESPECTRE_DETECTION_ALGORITHM
+    prompt "Detection profile"
+    default ESPECTRE_DETECTION_ALGORITHM_LIGHTWEIGHT
+    help
+        Select the detector used by the shared ESPectre sensing runtime.
+
+    config ESPECTRE_DETECTION_ALGORITHM_LIGHTWEIGHT
+        bool "Lightweight Detection"
+        help
+            Lower active CPU and working-memory cost, with quiet-room startup
+            threshold calibration.
+
+    config ESPECTRE_DETECTION_ALGORITHM_HIGH_ACCURACY
+        bool "High-Accuracy Detection"
+        help
+            Stronger detection quality and generalization, with additional
+            feature state and neural-inference work. No threshold calibration.
+endchoice
+
+config ESPECTRE_SEGMENTATION_WINDOW_SIZE_MS
+    int "Segmentation window duration (milliseconds)"
+    range 1000 2000
+    default 1000
+    help
+        Detector window in elapsed time. The runtime combines this duration
+        with the configured CSI target to build a fixed temporal slot grid.
+
+config ESPECTRE_CSI_TARGET_PPS
+    int "Target CSI sensing cadence (pps)"
+    range 1 500
+    default 100
+    help
+        Defines the detector's temporal sampling grid and the target used by
+        managed traffic. Select the traffic generator mode separately; zero is not a
+        disable sentinel.
+
+config ESPECTRE_CSI_TRAFFIC_MULTICAST_GROUP
+    string "External traffic multicast group"
+    default "239.255.0.1"
+    help
+        IPv4 multicast group the device joins in external mode, for UDP
+        markers and ICMP Echo Requests. Empty disables the join. Unicast to
+        the device IP still works.
+        Subnet and limited broadcast do not produce reliable CSI.
+
+config ESPECTRE_TRAFFIC_GENERATOR_TARGET_IP
+    string "Traffic generator target IPv4 address"
+    default ""
+    help
+        Unicast IPv4 destination for internal ping, DNS over UDP, and DNS over
+        TCP traffic. Empty uses the Wi-Fi default gateway. DNS modes require
+        a resolver on port 53 at this address. Ignored by wifi_raw and external
+        traffic. Invalid addresses are rejected by runtime configuration.
+
+config ESPECTRE_TRAFFIC_GENERATOR_TARGET_MAC
+    string "Raw Wi-Fi destination MAC"
+    default "auto"
+    help
+        auto follows the currently associated AP, including after a BSSID pin
+        change. A unicast MAC sends direct MCS0 Null Data on the same channel:
+        HT20 on 2.4 GHz, VHT20 on C5 5 GHz. Local sensing keeps LLTF.
+        Ignored outside wifi_raw.
+
+choice ESPECTRE_CSI_SAMPLE_SPACING
+    prompt "CSI sample spacing"
+    default ESPECTRE_CSI_SAMPLE_SPACING_HALF_SLOT
+    help
+        How close two admitted CSI samples may be. Half slot, the default,
+        keeps them at least half a slot apart. Distinct needs only distinct
+        timestamps, which recovers slots on congested channels where frames
+        arrive in back-to-back pairs. It applies to every traffic source. A
+        saved runtime value takes precedence when saved controls are restored.
+
+    config ESPECTRE_CSI_SAMPLE_SPACING_HALF_SLOT
+        bool "Half slot"
+
+    config ESPECTRE_CSI_SAMPLE_SPACING_DISTINCT
+        bool "Distinct timestamps"
+endchoice
+
+choice ESPECTRE_CSI_CAPTURE_PROFILE
+    prompt "CSI capture profile"
+    default ESPECTRE_CSI_CAPTURE_PROFILE_AUTO
+    help
+        Build-time capture selection. AUTO uses VHT20 on a supported 5 GHz
+        link and HT20 otherwise, including on ESP32 and S2. Internal wifi_raw
+        uses LLTF20 in AUTO. LLTF always uses LLTF20. HT-VHT uses VHT20 on a
+        supported 5 GHz link and HT20 otherwise, including on ESP32 and S2.
+        Changing this selection requires a rebuild.
+
+    config ESPECTRE_CSI_CAPTURE_PROFILE_AUTO
+        bool "Automatic"
+
+    config ESPECTRE_CSI_CAPTURE_PROFILE_LLTF
+        bool "LLTF (legacy OFDM)"
+
+    config ESPECTRE_CSI_CAPTURE_PROFILE_HT_VHT
+        bool "HT-VHT (selected by chip and band)"
+endchoice
+
+choice ESPECTRE_TRAFFIC_GENERATOR_MODE
+    prompt "Traffic generator mode"
+    default ESPECTRE_TRAFFIC_GENERATOR_MODE_PING
+    help
+        Select how the device gets the traffic that produces CSI: an internal
+        generator packet type, or an external source.
+
+    config ESPECTRE_TRAFFIC_GENERATOR_MODE_PING
+        bool "PING"
+
+    config ESPECTRE_TRAFFIC_GENERATOR_MODE_DNS
+        bool "DNS over UDP"
+
+    config ESPECTRE_TRAFFIC_GENERATOR_MODE_DNS_TCP
+        bool "DNS over TCP"
+
+    config ESPECTRE_TRAFFIC_GENERATOR_MODE_WIFI_RAW
+        bool "Wi-Fi raw (Null Data)"
+        depends on !IDF_TARGET_ESP32C6
+        depends on ESPECTRE_CSI_CAPTURE_PROFILE_AUTO || ESPECTRE_CSI_CAPTURE_PROFILE_LLTF
+        help
+            Send non-QoS Null Data frames to the associated AP, or to the peer
+            set by ESPECTRE_TRAFFIC_GENERATOR_TARGET_MAC. Selects LLTF20
+            capture for ACKs and legacy OFDM 6 Mbps injection, independently
+            of the station TX rate selected below.
+            Unavailable on ESP32-C6 because ACK CSI is not usable.
+
+    config ESPECTRE_TRAFFIC_GENERATOR_MODE_EXTERNAL
+        bool "External source"
+        help
+            Do not generate traffic. Another host sends exact UDP markers,
+            ICMP Echo Requests to the device or the multicast group, direct
+            Null Data, or unencrypted unicast ESP-NOW, and the device listens
+            for them. Echo Requests are recommended because the device replies;
+            replies to the group need CONFIG_LWIP_MULTICAST_PING.
+endchoice
+
+config ESPECTRE_WIFI_TX_RATE_MBPS
+    string "Wi-Fi TX rate (0=auto, 6, or 6.5 Mbps)"
+    default "6.5" if IDF_TARGET_ESP32
+    default "0"
+    help
+        Supported values are 0, 6, and 6.5; other values are rejected
+        when compiling the firmware. Zero keeps automatic station rates.
+        6.5 selects HT20 MCS0 with long GI; 6 selects legacy OFDM.
+        With TX A-MPDU disabled, a fixed rate applies to all station
+        transmissions, including Direct and MQTT, when the AP supports the
+        selected PHY. The Wi-Fi lifecycle applies it after connection
+        and reevaluates it on reconnection or roaming, independently of
+        sensing and internal or external traffic selection. Raw injection
+        always uses legacy OFDM 6 Mbps, independently of station rate
+        selection. Station rates remain automatic when the AP lacks the
+        required PHY. This does not change the managed packet cadence or
+        the AP's rate.
+
+config ESPECTRE_EVALUATION_INTERVAL_MS
+    int "Evaluation interval (milliseconds)"
+    range 10 10000
+    default 250
+
+config ESPECTRE_MOTION_ON_HITS
+    int "Motion-on hits"
+    range 1 20
+    default 4
+
+config ESPECTRE_MOTION_OFF_HITS
+    int "Motion-off hits"
+    range 1 20
+    default 3
+
+config ESPECTRE_LOWPASS_ENABLED
+    bool "Enable low-pass filter"
+    default n
+
+config ESPECTRE_LOWPASS_CUTOFF
+    string "Low-pass cutoff (Hz)"
+    default "11.0"
+    depends on ESPECTRE_LOWPASS_ENABLED
+    help
+        Low-pass cutoff frequency as a decimal string in the 5.0-20.0 range.
+
+config ESPECTRE_HAMPEL_ENABLED
+    bool "Enable Hampel filter"
+    default y
+
+config ESPECTRE_HAMPEL_WINDOW
+    int "Hampel window"
+    range 3 11
+    default 7
+    depends on ESPECTRE_HAMPEL_ENABLED
+
+config ESPECTRE_HAMPEL_THRESHOLD
+    string "Hampel threshold (MAD)"
+    default "5.0"
+    depends on ESPECTRE_HAMPEL_ENABLED
+    help
+        Hampel threshold as a decimal string in the 1.0-10.0 range.
+
+menu "Advanced task scheduling"
+
+config ESPECTRE_DIRECT_HTTPD_TASK_PRIORITY
+    int "Direct HTTPD task priority"
+    range 1 10
+    default 1
+    help
+        FreeRTOS priority for the ESP-IDF HTTP server task used by Direct.
+        Defaults to 1 on every target. Higher values preempt lower-priority
+        ESPectre work; excessive values can starve sensing, transport
+        workers, and system networking.
+
+config ESPECTRE_DIRECT_WORKER_TASK_PRIORITY
+    int "Direct response and SSE worker priority"
+    range 1 10
+    default 2
+    help
+        FreeRTOS priority for completed Direct responses and SSE delivery.
+        Raising it can reduce response latency but can starve sensing and
+        increase concurrent pressure on lwIP buffers.
+
+config ESPECTRE_RAW_WORKER_TASK_PRIORITY
+    int "Direct raw CSI worker priority"
+    range 1 10
+    default 3
+    help
+        FreeRTOS priority for raw CSI HTTP streaming. Raising it can starve
+        the frontend loop or Direct control traffic when a raw client is slow.
+
+config ESPECTRE_TRAFFIC_TASK_PRIORITY
+    int "Managed traffic generator priority"
+    range 1 10
+    default 1
+    help
+        FreeRTOS priority for managed PING or DNS sensing traffic. This task
+        is best effort; raising it can starve single-core frontend loops while
+        Wi-Fi and lwIP drain bursts.
+
+endmenu
+
+endmenu

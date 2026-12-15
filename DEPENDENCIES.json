@@ -1,0 +1,14 @@
+{
+  "esp_idf": {
+    "repository": "https://github.com/espressif/esp-idf",
+    "tag": "v5.5.3",
+    "commit": "2c211b236707889e8400c4dc5644dd5c4ee071e0",
+    "recursive_submodules": true
+  },
+  "espectre": {
+    "version": "3.1.0",
+    "commit": "3edc7bdb4262e01b868c3d589fea59cfd0e8f555",
+    "source_included": "upstream/espectre-sdk-3.1.0"
+  },
+  "public_espnow_baseline": "e78cebdc6b5c85a616e08c930ad264bce3a313c8"
+}
